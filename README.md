@@ -86,7 +86,7 @@ monitor.ping(state: 'complete', metrics: {count: 1000, error_count: 17, queue_de
 
 Monitorio captures exceptions and messages natively and sends them from a background thread, so your application is not blocked or interrupted by the network: requests time out after `Monitorio.ingest_timeout` (5 seconds by default), a failed send is logged as a warning once and then not again until a send succeeds (a rejected ingest key is logged once, as an error), and capture methods never raise into your code.
 
-Configure `Monitorio.ingest_key`, or set the `MONITORIO_INGEST_KEY` environment variable, using the ingest key from an Error App created in the Monitorio dashboard or via `Monitorio::ErrorApp.create`. `Monitorio.ingest_url` is optional and defaults to `https://ingest.monitor.io`; it is the host for both telemetry pings and error events. EU accounts set it to `https://eu.ingest.monitor.io` (`__EU_MONITORIO_LINK__` still works and is treated the same). See [Keys and hosts](#keys-and-hosts). Envelopes are posted to `/e`, and redirects are not followed:
+Configure `Monitorio.ingest_key`, or set the `MONITORIO_INGEST_KEY` environment variable, using the ingest key from an Error App created in the Monitorio dashboard or via `Monitorio::ErrorApp.create`. `Monitorio.ingest_url` is optional and defaults to `https://ingest.monitor.io`; it is the host for both telemetry pings and error events. EU accounts set it to `https://eu.ingest.monitor.io` (`https://eu.cronitor.link` still works and is treated the same). See [Keys and hosts](#keys-and-hosts). Envelopes are posted to `/e`, and redirects are not followed:
 
 ```ruby
 require 'monitorio'
@@ -477,7 +477,7 @@ check:
 
     monitorio-telemetry-api:
         request:
-            url: __MONITORIO_LINK__/ping
+            url: https://cronitor.link/ping
         assertions:
             - response.body contains ok
             - response.time < .25s
@@ -596,7 +596,7 @@ Monitorio.api_version = '2020-10-01'
 Monitorio.environment = 'cluster_1_prod'
 Monitorio.ingest_key = '<ingest_key>' # or ENV['MONITORIO_INGEST_KEY']
 # host for telemetry pings and error events, defaults to https://ingest.monitor.io, or ENV['MONITORIO_INGEST_URL']
-Monitorio.ingest_url = 'https://eu.ingest.monitor.io' # EU accounts; __EU_MONITORIO_LINK__ is treated the same
+Monitorio.ingest_url = 'https://eu.ingest.monitor.io' # EU accounts; https://eu.cronitor.link is treated the same
 Monitorio.release = '5.4.0' # or ENV['MONITORIO_RELEASE']
 Monitorio.capture_exceptions = true # default true; disables all automatic capture (Monitorio.job and at_exit) when false
 Monitorio.project_root = Dir.pwd # default Dir.pwd; used for in_app frames and relative filenames
@@ -622,7 +622,7 @@ Monitorio.ingest_timeout = 10 # defaults to 5 can also be set with ENV['MONITORI
 
 `Monitorio.ingest_key` alone sends error events and job pings: `Monitorio.job`, `Monitorio::Monitor#ping`, `Monitorio::ActiveJob` and the Sidekiq middleware send their pings with the ingest key when no API key is set, and with `Monitorio.api_key` when it is set. Syncing monitors (`Monitorio::Monitor.put`, `Monitorio.apply_config`, the Sidekiq schedule sync) and every call to the REST API need `Monitorio.api_key`.
 
-Pings and error events go to `https://ingest.monitor.io`. When a host gives no HTTP response (DNS failure, refused connection, TLS failure or timeout), the same request goes to the next host at once: `__MONITORIO_LINK__`, then `https://monitor.io`. With an EU ingest URL the order is `https://eu.ingest.monitor.io`, then `__EU_MONITORIO_LINK__`, and no US host is used. A fallback host that answers with a 2xx or 3xx status after another host gave no response is tried first for the next 5 minutes, until it fails to respond or answers with another status. Any other `Monitorio.ingest_url` (a proxy, a different scheme or port) is the only host that is tried.
+Pings and error events go to `https://ingest.monitor.io`. When a host gives no HTTP response (DNS failure, refused connection, TLS failure or timeout), the same request goes to the next host at once: `https://cronitor.link`, then `https://monitor.io`. With an EU ingest URL the order is `https://eu.ingest.monitor.io`, then `https://eu.cronitor.link`, and no US host is used. A fallback host that answers with a 2xx or 3xx status after another host gave no response is tried first for the next 5 minutes, until it fails to respond or answers with another status. Any other `Monitorio.ingest_url` (a proxy, a different scheme or port) is the only host that is tried.
 
 ## Migrating from `cronitor`
 
